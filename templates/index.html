@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>İklim Asistanı</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="chat-container">
+        <h1>İklim Soruları Sorun</h1>
+        <div id="chat-box"></div>
+        <input type="text" id="user-input" placeholder="Örn: Küresel ısınma nedir?">
+        <button onclick="soruGonder()">Gönder</button>
+    </div>
+
+    <script>
+        async function soruGonder() {
+            const input = document.getElementById('user-input');
+            const chatBox = document.getElementById('chat-box');
+            const soru = input.value;
+
+            if (!soru) return;
+
+            chatBox.innerHTML += `<p><strong>Siz:</strong> ${soru}</p>`;
+            
+            const response = await fetch('/soru-sor', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({soru: soru})
+            });
+            
+            const data = await response.json();
+            chatBox.innerHTML += `<p><strong>Asistan:</strong> ${data.cevap}</p>`;
+            input.value = '';
+        }
+    </script>
+</body>
+</html>
